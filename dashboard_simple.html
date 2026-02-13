@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Marketing Agent - Simple Test</title>
+    <style>
+        body {
+            background: #1a1d26;
+            color: white;
+            font-family: Arial;
+            padding: 20px;
+        }
+
+        .card {
+            background: #2a2d36;
+            padding: 20px;
+            margin: 10px 0;
+            border-radius: 8px;
+        }
+
+        button {
+            background: #00d4ff;
+            color: black;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+
+        button:hover {
+            background: #00b8e6;
+        }
+
+        #log {
+            background: #000;
+            padding: 10px;
+            font-family: monospace;
+            font-size: 12px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Marketing Agent - Debug Dashboard</h1>
+
+    <div class="card">
+        <h2>Stats</h2>
+        <div id="stats">Loading...</div>
+    </div>
+
+    <div class="card">
+        <h2>Insights</h2>
+        <div id="insights">Loading...</div>
+    </div>
+
+    <div class="card">
+        <h2>Actions</h2>
+        <button onclick="testStats()">Test Stats API</button>
+        <button onclick="testInsights()">Test Insights API</button>
+        <button onclick="location.reload()">Reload Page</button>
+    </div>
+
+    <div class="card">
+        <h2>Debug Log</h2>
+        <div id="log"></div>
+    </div>
+
+    <script>
+        function log(msg) {
+            const logDiv = document.getElementById('log');
+            logDiv.innerHTML += new Date().toLocaleTimeString() + ' - ' + msg + '<br>';
+            console.log(msg);
+        }
+
+        async function testStats() {
+            try {
+                log('Fetching /api/stats...');
+                const res = await fetch('/api/stats');
+                log('Response status: ' + res.status);
+                const data = await res.json();
+                log('Data: ' + JSON.stringify(data));
+                document.getElementById('stats').innerHTML = `
+                    <p>Total: ${data.total}</p>
+                    <p>Pending: ${data.pending}</p>
+                    <p>Published: ${data.published}</p>
+                `;
+            } catch (e) {
+                log('ERROR: ' + e.message);
+                document.getElementById('stats').innerHTML = 'Error: ' + e.message;
+            }
+        }
+
+        async function testInsights() {
+            try {
+                log('Fetching /api/insights...');
+                const res = await fetch('/api/insights');
+                log('Response status: ' + res.status);
+                const data = await res.json();
+                log('Got ' + data.length + ' insights');
+
+                let html = '';
+                data.forEach((item, idx) => {
+                    html += `<div style="border: 1px solid #444; padding: 10px; margin: 5px 0;">
+                        <strong>${idx + 1}. ${item.content_payload.title}</strong><br>
+                        Status: ${item.status}<br>
+                        ID: ${item.id}
+                    </div>`;
+                });
+                document.getElementById('insights').innerHTML = html || 'No insights found';
+            } catch (e) {
+                log('ERROR: ' + e.message);
+                document.getElementById('insights').innerHTML = 'Error: ' + e.message;
+            }
+        }
+
+        // Auto-load on page load
+        window.onload = function () {
+            log('Page loaded, testing APIs...');
+            testStats();
+            testInsights();
+        };
+    </script>
+</body>
+
+</html>
